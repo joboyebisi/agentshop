@@ -25,3 +25,5 @@ brand/out/preview.png
 *.key
 .aws/
 cdk.context.json
+
+video/out/
