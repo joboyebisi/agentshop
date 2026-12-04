@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Run backend tests on save",
+      "trigger": "PostFileSave",
+      "description": "When a Python file under services/ or agents/ is saved, run the pytest suite and stop at the first failure.",
+      "matcher": "(services|agents)[\\\\/].*\\.py$",
+      "action": {
+        "type": "command",
+        "command": ".venv\\Scripts\\python -m pytest -q -x -p no:cacheprovider",
+        "timeout": 180
+      }
+    }
+  ]
+}

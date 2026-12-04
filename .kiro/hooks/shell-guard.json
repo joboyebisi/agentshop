@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Block stale-layer deploys and secret commits",
+      "trigger": "PreToolUse",
+      "description": "Before any shell command: blocks `cdk deploy` when the Lambda layer is older than services/common, and blocks `git commit`/`git push` when staged or untracked files look like they contain secrets.",
+      "matcher": "execute_pwsh|shell|bash|pwsh",
+      "action": {
+        "type": "command",
+        "command": ".venv\\Scripts\\python scripts/hooks/pre_shell_guard.py",
+        "timeout": 30
+      }
+    }
+  ]
+}

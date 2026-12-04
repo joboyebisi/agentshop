@@ -1,0 +1,27 @@
+# dependencies and builds
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.next/
+apps/web/out/
+cdk.out/
+dist/
+build/
+*.tsbuildinfo
+.test_*.txt
+.shots/
+
+# brand tooling output that is regenerated (the web copies live in apps/web/public)
+brand/out/preview.html
+brand/out/preview.png
+
+# secrets and local config
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.aws/
+cdk.context.json

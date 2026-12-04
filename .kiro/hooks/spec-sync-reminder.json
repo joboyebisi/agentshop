@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Keep specs in step with code",
+      "trigger": "PostFileSave",
+      "description": "When a handler or infra stack is saved, remind the agent to update the matching task in .kiro/specs.",
+      "matcher": "(services[\\\\/].*handler\\.py|infra[\\\\/]lib[\\\\/].*\\.ts)$",
+      "action": {
+        "type": "agent",
+        "prompt": "A handler or infrastructure stack just changed. Before finishing, check .kiro/specs/*/tasks.md and mark the affected task's status ([x] built and tested, [~] built not exercised on AWS, [ ] not built). If the change adds behaviour no requirement covers, add an EARS acceptance criterion to the spec's requirements.md."
+      }
+    }
+  ]
+}

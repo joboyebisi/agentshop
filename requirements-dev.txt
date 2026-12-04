@@ -1,0 +1,5 @@
+pytest>=8
+boto3>=1.40
+moto[dynamodb,kms,secretsmanager,events,s3,ses]>=5
+cryptography>=42
+strands-agents>=1.0

@@ -1,0 +1,36 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -r requirements-dev.txt
+      - run: python -m pytest
+  infra:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: python scripts/build_layer.py
+      - run: npm ci || npm install
+        working-directory: infra
+      - run: npx tsc --noEmit && npx cdk synth --quiet
+        working-directory: infra
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install
+        working-directory: apps/web
+      - run: npx tsc --noEmit && npx next build
+        working-directory: apps/web
+        env:
+          NEXT_PUBLIC_API_URL: https://example.execute-api.us-east-1.amazonaws.com/prod

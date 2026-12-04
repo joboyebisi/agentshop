@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Test CloudFront rewrite on web-stack save",
+      "trigger": "PostFileSave",
+      "description": "The inline CloudFront function once shipped broken regex escapes and caused 503s. Re-run its test whenever web-stack.ts is saved.",
+      "matcher": "infra[\\\\/]lib[\\\\/]web-stack\\.ts$",
+      "action": {
+        "type": "command",
+        "command": "cd infra && npx ts-node test/cf-rewrite.test.ts",
+        "timeout": 90
+      }
+    }
+  ]
+}

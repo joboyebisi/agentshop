@@ -1,0 +1,18 @@
+import { chromium } from 'playwright';
+const [, , email, password] = process.argv;
+const WEB = 'https://d3a24ufjcfj8es.cloudfront.net';
+const b = await chromium.launch();
+const p = await b.newPage();
+const log = [];
+p.on('response', async (r) => { if (r.url().includes('execute-api')) log.push(`${r.status()} ${r.request().method()} ${r.url().replace(/^.*\/prod/, '')} acao=${r.headers()['access-control-allow-origin'] ?? '-'}`); });
+p.on('requestfailed', (r) => { if (r.url().includes('execute-api')) log.push(`FAILED ${r.method()} ${r.url().replace(/^.*\/prod/, '')} ${r.failure()?.errorText}`); });
+p.on('console', (m) => { if (m.type() === 'error') log.push('console: ' + m.text().slice(0, 200)); });
+await p.goto(`${WEB}/account/`, { waitUntil: 'networkidle' });
+await p.fill('input[type=email]', email);
+await p.fill('input[type=password]', password);
+await p.click('form.auth-form button.btn');
+await p.waitForSelector('text=Your shops', { timeout: 30000 });
+await p.waitForTimeout(4000);
+console.log(log.join('\n'));
+console.log('storage keys:', Object.keys(await p.evaluate(() => ({ ...localStorage }))).filter((k) => k.includes('Token')).map((k) => k.split('.').pop()).join(','));
+await b.close();
