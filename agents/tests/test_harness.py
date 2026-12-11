@@ -168,6 +168,20 @@ def test_unknown_payment_outcome_stops_everything_for_reconciliation(plat):
     assert o.session.spent == Decimal("46.00")  # reservation kept so we cannot double spend
 
 
+def test_failure_after_payment_never_falls_through_to_another_store(plat):
+    class ConfirmDown:
+        def request(self, method, url, headers=None, body=None):
+            if method == "GET" and "/orders/" in url:
+                raise TransportError("order lookup timed out")
+            return plat.transport.request(method, url, headers, body)
+
+    o = orch(plat, transport=ConfirmDown())
+    r = o.run(TASK)
+    assert r.status == "NEEDS_RECONCILIATION"
+    assert len(plat.facilitator.settled) == 1  # paid once; "pricey" was never tried
+    assert r.attempts[-1]["outcome"] == "ambiguous"
+
+
 def test_trace_never_contains_payment_secrets(plat):
     payer = SimulatedPayer()
     r = orch(plat, payer=payer).run(TASK)

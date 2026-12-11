@@ -181,7 +181,9 @@ def build_store_mcp(repo: Repo, signer: Signer, store: dict) -> McpServer:
     return m
 
 
-def build_directory_mcp(repo: Repo, signer: Signer, directory: Directory) -> McpServer:
+def build_directory_mcp(repo: Repo, signer: Signer, directory: Directory, graph_provider=None) -> McpServer:
+    """`graph_provider` returns the read-only trust graph (or None while no snapshot exists). The graph tools are
+    always listed so clients see a stable tool set; without a snapshot they say so instead of guessing."""
     m = McpServer("agentmesh-directory", "1.0.0",
                   "Discover AgentMesh stores, compare prices across them, and request signed quotes.")
 
@@ -213,6 +215,33 @@ def build_directory_mcp(repo: Repo, signer: Signer, directory: Directory) -> Mcp
             {"type": "object", "required": ["storeId"], "properties": {"storeId": {"type": "string"}}})
     def get_store_manifest(a):
         return get_manifest(repo, _store_or_error(repo, str(a["storeId"])), signer)
+
+    def _graph():
+        g = graph_provider() if graph_provider else None
+        if g is None:
+            raise ToolError("The trust graph is not ready yet (it is rebuilt daily). Use discover_stores and get_store_manifest instead.")
+        return g
+
+    @m.tool("store_trust_profile", "Evidence behind a store's trust, from real purchases: distinct and repeat buyers, refund rate, "
+            "other stores its buyers also use, and the shortest chain of purchases linking it to a domain-verified store. "
+            "Buyer identities are never included. Data is refreshed daily.",
+            {"type": "object", "required": ["storeId"], "properties": {"storeId": {"type": "string"}}})
+    def store_trust_profile(a):
+        profile = _graph().store_profile(str(a["storeId"])[:80])
+        if not profile:
+            raise ToolError("Store not found in the trust graph (it may be newer than the last daily rebuild).")
+        return profile
+
+    @m.tool("find_same_product", "Find the same physical product across stores by GTIN (UPC/EAN), cheapest in-stock first. "
+            "More reliable than comparing product names.",
+            {"type": "object", "required": ["gtin"], "properties": {
+                "gtin": {"type": "string", "description": "8 to 14 digits"}, "limit": {"type": "integer", "minimum": 1, "maximum": 50}}})
+    def find_same_product(a):
+        offers = _graph().offers_by_gtin(str(a["gtin"])[:20], int(a.get("limit", 25)))
+        for o in offers:
+            if o.get("storeId"):
+                metrics.record(repo, o["storeId"], "impressions")
+        return {"offers": offers}
 
     return m
 

@@ -109,6 +109,8 @@ export class IngestionStack extends cdk.Stack {
     const rankRefresh = fn('RankRefresh', 'ranking/rank-refresh', {
       timeout: cdk.Duration.minutes(10), memory: 1024, description: 'Daily: recompute authority (TrustRank over purchases) and agent-readiness' });
     core.table.grantReadWriteData(rankRefresh);
+    // Publishes the relate trust-graph snapshot. Write-only and limited to the graph/ prefix.
+    core.assetsBucket.grantPut(rankRefresh, 'graph/*');
     new events.Rule(this, 'RankSchedule', {
       schedule: events.Schedule.rate(cdk.Duration.days(1)), targets: [new targets.LambdaFunction(rankRefresh)],
       description: 'AgentMesh daily MeshRank refresh' });

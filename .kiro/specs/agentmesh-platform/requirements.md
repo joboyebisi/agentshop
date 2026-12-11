@@ -81,6 +81,18 @@ Merchants paste their store URL. AgentMesh crawls and structures their catalogue
 
 **AC-2.4** THE SYSTEM SHALL enforce quote expiry: any `ProcessPayment` referencing a `quoteId` whose `expiresAt` is in the past SHALL be rejected with `HTTP 410 Gone`.
 
+**AC-2.5** WHEN the daily rank refresh runs, THE SYSTEM SHALL write the platform's purchase, trust and catalogue facts to a read-only relate trust graph (a single `.rl` snapshot in the assets bucket under `graph/`) in which buyer identities are one-way hashes and no email address or wallet address is stored.
+
+**AC-2.6** WHEN the trust graph is available, THE SYSTEM SHALL compute each store's authority from it, and the result SHALL equal the in-Python TrustRank result for the same orders. IF the graph cannot be built or relate is not installed, THEN THE SYSTEM SHALL compute authority with the in-Python path and complete the refresh. IF publishing the snapshot fails, THEN THE SYSTEM SHALL keep the previous snapshot and still store the new authority scores.
+
+**AC-2.7** THE SYSTEM SHALL expose the trust graph to agents only through the named, parameterised, read-only Directory MCP tools `store_trust_profile` and `find_same_product`, and SHALL NOT accept free-form Cypher from agents.
+
+**AC-2.8** WHEN a buyer agent calls `store_trust_profile` for a store, THE SYSTEM SHALL return that store's distinct and repeat buyer counts, refund rate, the stores its buyers also use, and the shortest chain of counted purchases linking it to a domain-verified store, or `null` for the chain when none exists.
+
+**AC-2.9** WHEN a buyer agent calls `find_same_product` with a GTIN, THE SYSTEM SHALL return the offers for that product across stores matched on the normalised GTIN, in-stock offers first and cheapest first, regardless of product names.
+
+**AC-2.10** IF no trust graph snapshot is available, THEN THE SYSTEM SHALL answer `store_trust_profile` and `find_same_product` with a tool error that says the graph is not ready, and every other Directory tool SHALL continue to work unchanged.
+
 ---
 
 ### Pillar 3: Cryptographic Trust & Domain Verification Layer

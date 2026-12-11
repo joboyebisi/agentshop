@@ -68,3 +68,72 @@ def test_provisioner_publishes_readiness_to_the_merchant(repo, signer):
     prov.lambda_handler({"storeId": "st_r", "productsKey": "k"}, None, repo=repo, s3=FakeS3([prod("a"), prod("b")]), signer=signer)
     r = repo.get_store("st_r")["readiness"]
     assert 0 < r["score"] < 100 and r["recommendations"] and all("fix" in x and "why" in x for x in r["recommendations"])
+
+
+# ---- relate trust graph -------------------------------------------------------------------------------------------
+import pytest  # noqa: E402
+
+from agentmesh_common import graph as trust_graph  # noqa: E402
+
+needs_relate = pytest.mark.skipif(not trust_graph.available(), reason="relate-db not installed")
+
+
+def _buy(repo, n=4):
+    for i in range(n):
+        for sid in ("pro", "cheap"):
+            repo.reserve_order({"orderId": f"o{sid}{i}", "storeId": sid, "status": "SETTLED", "total": "40.00", "currency": "USD", "payer": f"0xb{i}", "items": []})
+
+
+@needs_relate
+def test_refresh_uses_the_graph_and_gives_the_same_scores_as_the_python_path(repo, monkeypatch):
+    seed(repo)
+    _buy(repo)
+    out = refresh.lambda_handler({}, None, repo=repo, now=1_900_000_000.0)
+    via_graph = {sid: repo.get_store(sid)["authority"] for sid in ("pro", "cheap")}
+    assert out["authoritySource"] == "graph"
+    monkeypatch.setattr(trust_graph, "available", lambda: False)  # force the original in-Python calculation
+    assert refresh.lambda_handler({}, None, repo=repo, now=1_900_000_000.0)["authoritySource"] == "python"
+    via_python = {sid: repo.get_store(sid)["authority"] for sid in ("pro", "cheap")}
+    for sid in via_graph:
+        assert via_graph[sid]["score"] == pytest.approx(via_python[sid]["score"], abs=1e-9)
+        assert via_graph[sid]["buyers"] == via_python[sid]["buyers"]
+    assert any("shared buyer" in r for r in via_graph["cheap"]["reasons"])  # the graph adds checkable evidence
+
+
+@needs_relate
+def test_a_graph_failure_never_fails_the_refresh(repo, monkeypatch):
+    seed(repo)
+    monkeypatch.setattr(trust_graph, "build_graph", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("disk full")))
+    out = refresh.lambda_handler({}, None, repo=repo)
+    assert out["authoritySource"] == "python" and repo.get_store("pro")["authority"]["seeded"] is True
+
+
+def _call(m, name, args):
+    _, resp = m.handle(json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": name, "arguments": args}}))
+    return resp["result"]
+
+
+@needs_relate
+def test_directory_trust_tools_answer_from_the_snapshot(repo, signer, tmp_path):
+    seed(repo)
+    _buy(repo)
+    stores = {sid: repo.get_store(sid) for sid in ("pro", "cheap")}
+    products = {sid: repo.list_products(sid) for sid in stores}
+    orders = [o for sid in stores for o in repo.list_orders(sid, 100)]
+    path = str(tmp_path / "t.rl")
+    trust_graph.build_graph(path, stores, products, orders)
+    tg = trust_graph.TrustGraph(path)
+    m = build_directory_mcp(repo, signer, Directory(repo), lambda: tg)
+    profile = _call(m, "store_trust_profile", {"storeId": "cheap"})["structuredContent"]
+    assert profile["distinctBuyers"] == 4 and profile["refundRate"] == 0.0 and profile["trustPath"]["stores"] == ["pro", "cheap"]
+    assert profile["alsoShoppedAt"][0]["storeId"] == "pro" and "0xb" not in json.dumps(profile)
+    offers = _call(m, "find_same_product", {"gtin": "4006381333931"})["structuredContent"]["offers"]
+    assert [o["storeId"] for o in offers] == ["pro"]  # only "pro" carries the GTIN; "cheap" has none, so name matching would mix them up
+    assert _call(m, "store_trust_profile", {"storeId": "nope"})["isError"] is True
+
+
+def test_trust_tools_say_so_when_there_is_no_snapshot(repo, signer):
+    m = build_directory_mcp(repo, signer, Directory(repo), lambda: None)
+    res = _call(m, "store_trust_profile", {"storeId": "x"})
+    assert res["isError"] is True and "not ready" in res["content"][0]["text"]
+    assert {"store_trust_profile", "find_same_product", "discover_stores"} <= {t["def"]["name"] for t in m._tools.values()}

@@ -68,6 +68,8 @@ Each Lambda stack ships its own copy of the shared layer (`services/common/pytho
 
 The weights are starting values. Tune them once real agent traffic exists.
 
+**Trust graph (relate).** The daily rank refresh also writes the purchase, trust and catalogue facts to a [relate](https://relatedb.ai) graph (`agentmesh_common/graph.py`), uploads the single `.rl` file to `s3://<assets>/graph/trust-v1.rl`, and computes authority from it. DynamoDB stays the source of truth; if relate or the build fails, the refresh falls back to the in-Python calculation. The directory opens the snapshot read-only (relate loads it once per warm Lambda) and adds two MCP tools: `store_trust_profile` (buyers, repeat buyers, refund rate, co-shopped stores, the purchase chain to a verified store) and `find_same_product` (match by GTIN, not by name). Agents get only these named queries, never free-form Cypher. Buyer ids in the graph are one-way hashes. The layer carries the `manylinux2014_aarch64` relate wheel (about 34 MB unzipped). `scripts/graph_benchmark.py` measures it against the Python path.
+
 ## 7. Sandbox
 
 `POST /v1/stores/{id}/sandbox` returns a private MCP URL (`/v1/sandbox/{token}/mcp`, 7-day token). Tools: `search_catalog`, `get_product`, `negotiate_quote`, `buy`. `buy` records a `TEST_PAID` order under `SBXORDER#`. No money moves, stock is unchanged and fulfilment is not triggered. The web page polls `/v1/sandbox/{token}/orders` and shows the receipt.

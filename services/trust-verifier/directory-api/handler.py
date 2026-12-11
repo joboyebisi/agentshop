@@ -6,11 +6,13 @@
 """
 import json
 import os
+import time
 
 import boto3
 
 from agentmesh_common.api import CORS_HEADERS, ApiError, api_handler, respond
 from agentmesh_common.directory import Directory, build_directory_mcp, mcp_http
+from agentmesh_common.graph import open_snapshot
 from agentmesh_common.oss import OssClient
 from agentmesh_common.repo import Repo
 from agentmesh_common.signing import KmsSigner
@@ -31,8 +33,24 @@ def deps():
             return json.loads(r["body"].read())["embedding"]
 
         _state.update(repo=repo, signer=KmsSigner(os.environ["SIGNING_KEY_ARN"]),
-                      directory=Directory(repo, oss, embed))
+                      directory=Directory(repo, oss, embed), graph=None, graph_checked=0.0)
     return _state
+
+
+GRAPH_RECHECK_S = 900  # look for a newer daily snapshot at most every 15 minutes (one HEAD request)
+
+
+def trust_graph():
+    """The read-only relate snapshot, or None. Never raises: the graph tools degrade, the rest of the directory is unaffected."""
+    s = deps()
+    bucket = os.environ.get("ASSETS_BUCKET")
+    if not bucket:
+        return None
+    now = time.time()
+    if s["graph"] is None or now - s["graph_checked"] > GRAPH_RECHECK_S:
+        s["graph_checked"] = now
+        s["graph"] = open_snapshot(boto3.client("s3"), bucket, previous=s["graph"]) or s["graph"]
+    return s["graph"]
 
 
 @api_handler
@@ -40,7 +58,7 @@ def lambda_handler(event, context):
     s = deps()
     resource, method = event.get("resource", ""), event.get("httpMethod", "").upper()
     if resource.endswith("/mcp") and method == "POST":
-        return mcp_http(build_directory_mcp(s["repo"], s["signer"], s["directory"]), event.get("body") or "")
+        return mcp_http(build_directory_mcp(s["repo"], s["signer"], s["directory"], trust_graph), event.get("body") or "")
     if resource.endswith("/directory/search") and method == "GET":
         q = ((event.get("queryStringParameters") or {}).get("q") or "").strip()
         if not q:

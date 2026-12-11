@@ -170,11 +170,20 @@ class Orchestrator:
         for offer in offers:
             attempt = {"storeId": offer["storeId"], "store": offer.get("storeName")}
             res.attempts.append(attempt)
+            payment_sent = False
             try:
                 manifest = self._verify(offer, task, tr)
                 quote = self._negotiate(manifest, offer, task, tr)
                 outcome = self._pay(manifest, offer, task, quote, tr)
+                payment_sent = True  # money has moved: from here a failure must never fall through to another store
                 order = self._confirm(manifest, outcome, tr)
+            except (PaymentRefused, McpToolError, McpError, TransportError) as e:
+                if not payment_sent:
+                    attempt["outcome"], attempt["reason"] = "skipped", str(e)[:300]
+                    continue
+                attempt["outcome"], attempt["reason"] = "ambiguous", f"paid but not confirmed: {str(e)[:250]}"
+                res.status, res.trace = "NEEDS_RECONCILIATION", tr.spans
+                return res
             except PaymentAmbiguous as e:
                 attempt["outcome"], attempt["reason"] = "ambiguous", str(e)
                 res.status, res.trace = "NEEDS_RECONCILIATION", tr.spans

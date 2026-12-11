@@ -32,8 +32,11 @@ export class AgentRuntimeStack extends cdk.Stack {
     this.agentApi.addToRolePolicy(kms);
 
     this.directoryApi = pyFunction(this, 'DirectoryApi', { dir: 'trust-verifier/directory-api', layer, memory: 1024,
-      env: { ...env, OPENSEARCH_ENDPOINT: core.collection.attrCollectionEndpoint }, description: 'Directory MCP + semantic search' });
+      env: { ...env, OPENSEARCH_ENDPOINT: core.collection.attrCollectionEndpoint, ASSETS_BUCKET: core.assetsBucket.bucketName },
+      description: 'Directory MCP + semantic search + trust-graph tools' });
     core.table.grantReadWriteData(this.directoryApi);
+    // Reads the daily relate trust-graph snapshot (read-only, graph/ prefix only).
+    core.assetsBucket.grantRead(this.directoryApi, 'graph/*');
     this.directoryApi.addToRolePolicy(kms);
     this.directoryApi.addToRolePolicy(new iam.PolicyStatement({ actions: ['bedrock:InvokeModel'],
       resources: [`arn:aws:bedrock:${this.region}::foundation-model/amazon.titan-embed-text-v2:0`] }));
