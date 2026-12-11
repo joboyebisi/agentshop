@@ -63,3 +63,9 @@ Sign-in, WooCommerce/Shopify one-click connectors, SES sending, fiat checkout, x
 - Verified live by invoking the merchant Lambda directly: `twin`, `metrics`, `notifications` return 200; `improvements/preview`
   drafted descriptions with Haiku 4.5 for the Curiosity African Boutique twin. Without a token, the routes return 401 through API Gateway.
 - Not verified live: `improvements/{id}/apply` (needs a connected WooCommerce or Shopify store with write access).
+## Relate trust graph (deployed 2026-12-11)
+- Stacks updated: AgentMesh-Ingestion (RankRefresh may write only graph/*) and AgentMesh-AgentRuntime (DirectoryApi may read only graph/*). New common layer version carries the relate-db manylinux2014_aarch64 wheel.
+- Verified live: RankRefresh invoked by hand returned authoritySource=graph; snapshot s3://<assets bucket>/graph/trust-v1.rl (1.7 MB); Directory MCP lists store_trust_profile and find_same_product and store_trust_profile answered for a real store from the snapshot.
+- Live data is thin: 2 stores, 3,036 products, 0 orders, 0 GTINs, so profiles are empty and find_same_product returns no offers until real orders and GTINs exist.
+- Not yet verified live: the find_same_product happy path and a non-empty trust path (no live data to show them).
+- Deployed from the committed code; the unreviewed OpenSearch policy edits were stashed and are NOT part of this deploy.

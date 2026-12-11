@@ -17,7 +17,7 @@ Legend: [x] built and tested locally · [~] built, not exercised against AWS · 
 - [x] KMS-signed manifest with signed `payTo`, public key endpoint, cache + re-sign on change
 - [x] DNS / WooCommerce / Shopify claim flows, takeover protection
 - [x] Directory MCP + per-store MCP (Streamable HTTP), lexical fallback search
-- [~] relate trust graph (AC-2.5 to 2.10): `agentmesh_common/graph.py`, daily snapshot from rank-refresh to S3 `graph/`, read-only `store_trust_profile` and `find_same_product` tools, relate ARM64 wheel in the layer. Authority matches the Python path on 200 random worlds; not exercised on AWS (layer import on Lambda, S3 snapshot, IAM)
+- [x] relate trust graph (AC-2.5 to 2.10): `agentmesh_common/graph.py`, daily snapshot from rank-refresh to S3 `graph/`, read-only `store_trust_profile` and `find_same_product` tools, relate ARM64 wheel in the layer.. Authority matches the Python path on 200 random worlds. Deployed to eu-west-1 on 2026-12-11 and exercised: relate loads on Lambda ARM64, RankRefresh used the graph, snapshot in S3, both MCP tools answered. Live data has no orders or GTINs yet, so only the empty paths ran live
 - [ ] Register Directory MCP as an AgentCore Gateway target
 
 ## Phase 4: Payments

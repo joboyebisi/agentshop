@@ -103,8 +103,11 @@ Try it (no AWS, no keys):
 relate --database data/graph/agentshop-trust-demo.rl --read-only --mode envelope "MATCH (s:Store {verified: true}) RETURN count(s) AS verified"
 .\.venv\Scripts\python scripts/graph_benchmark.py                # 300 stores / 30,000 orders: agreement, timings, GTIN coverage
 ```
-Status: built and tested locally and in the Lambda code path (layer carries the `manylinux2014_aarch64` wheel). The AWS deployment of this feature is pending, so the live
-demo site does not use it yet; the committed store and the scripts above are the working proof.
+Status: **deployed** to the live AWS stack (eu-west-1) on 2026-12-11 and exercised there. On Lambda (ARM64, Python 3.12) the daily job built the graph
+from the real catalogue, computed authority from it (`authoritySource: graph`), and uploaded `graph/trust-v1.rl` to S3. The live Directory MCP now lists
+`store_trust_profile` and `find_same_product`, and `store_trust_profile` answered for a real store by opening that snapshot with Relate.
+The live marketplace is still small (2 stores, 3,036 products, 0 orders, no GTINs), so live trust profiles are empty and `find_same_product` returns no offers yet.
+The committed demo store above is where the populated behaviour (fake-buyer ring scoring 0, 28 GTIN matches, a trust path) can be seen.
 
 ## Quick start (no AWS account needed)
 
