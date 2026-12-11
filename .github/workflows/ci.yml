@@ -9,6 +9,17 @@ jobs:
         with: { python-version: '3.12' }
       - run: pip install -r requirements-dev.txt
       - run: python -m pytest
+  relate:
+    # What a judge does: a clean machine with only relate-db installed, no AWS, no keys. Linux opens the store that was built on Windows.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -r requirements-relate.txt
+      - run: python scripts/relate_demo.py
+      - run: python scripts/relate_query.py
+      - run: python -m pytest -q services/tests/test_graph.py
   infra:
     runs-on: ubuntu-latest
     steps:

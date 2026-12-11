@@ -145,7 +145,7 @@ def test_committed_demo_store_opens_read_only_and_ignores_the_wash_trading_ring(
     from pathlib import Path
     store = Path(__file__).resolve().parents[2] / "data" / "graph" / "agentshop-trust-demo.rl"
     assert store.is_file(), "run scripts/build_demo_graph.py"
-    assert [p.name for p in store.parent.iterdir()] == [store.name]  # single-file store, no sidecar files
+    assert sorted(p.name for p in store.parent.iterdir()) == sorted([store.name, "README.md"])  # single-file store: no WAL or sidecar files
     tg = g.TrustGraph(str(store))
     try:
         assert tg.stats() == {"stores": 50, "products": 186, "buyers": 372}
@@ -158,3 +158,31 @@ def test_committed_demo_store_opens_read_only_and_ignores_the_wash_trading_ring(
     finally:
         tg.close()
     assert os.path.getsize(store) < 2_000_000
+
+
+def _run_script(*args):
+    import subprocess
+    import sys
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[2]
+    return subprocess.run([sys.executable, str(root / "scripts" / args[0]), *args[1:]], capture_output=True, text=True, timeout=120, cwd=root)
+
+
+def test_judge_demo_script_runs_standalone_and_shows_the_headline_results():
+    r = _run_script("relate_demo.py")
+    assert r.returncode == 0, r.stderr
+    assert "opened agentshop-trust-demo.rl read-only" in r.stdout
+    assert "[0.0, 0.0, 0.0, 0.0, 0.0]" in r.stdout                      # the fake-buyer ring earns nothing
+    assert "28 stores sell it under 4 different names" in r.stdout      # GTIN matching
+    assert "linked to a verified store through" in r.stdout             # the trust path
+
+
+def test_judge_query_script_explores_read_only_and_rejects_writes():
+    r = _run_script("relate_query.py")
+    assert r.returncode == 0, r.stderr
+    assert "PURCHASED" in r.stdout and "purchases_outside_the_ring" in r.stdout
+    ok = _run_script("relate_query.py", "MATCH (s:Store {verified: true}) RETURN count(s) AS verified")
+    assert ok.returncode == 0 and "12" in ok.stdout
+    bad = _run_script("relate_query.py", "CREATE (:Store {id: 'evil'})")
+    assert bad.returncode == 1 and "error" in bad.stderr.lower()        # a judge cannot modify the committed store
+    assert _run_script("relate_query.py", "--store", "nope.rl", "RETURN 1").returncode == 2

@@ -13,6 +13,16 @@ AgentShop is a zero-code layer that turns any WooCommerce, Shopify or hand-built
 
 ---
 
+> **Relate at a glance (for judges)**
+>
+> | | |
+> |---|---|
+> | Relate mode | **Single file** |
+> | Persistent store | [`data/graph/agentshop-trust-demo.rl`](data/graph/agentshop-trust-demo.rl) (0.59 MB, synthetic data; guide in [`data/graph/README.md`](data/graph/README.md)) |
+> | Where Relate runs in code | [`services/common/python/agentmesh_common/graph.py`](services/common/python/agentmesh_common/graph.py), used by the daily job and the live Directory MCP |
+> | See it in under a minute | `pip install relate-db`, then `python scripts/relate_demo.py` and `python scripts/relate_query.py` (Python 3.10+, no AWS, no keys) |
+> | Deeper | [How it uses Relate](#how-it-uses-relate) |
+
 ## Why
 
 Shoppers are starting to buy through AI agents (ChatGPT, Claude, Gemini, Amazon's agents). Agents need structured catalogues, a
@@ -94,15 +104,21 @@ Details in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 - **Privacy and safety:** buyer ids are one-way hashes (no emails or wallets in the file); the snapshot is opened read-only; writes are refused.
 - **Fallback:** if Relate is missing or the build fails, the daily refresh uses the previous pure-Python calculation and still completes.
 
-Try it (no AWS, no keys):
-```powershell
-.\.venv\Scripts\pip install relate-db
-.\.venv\Scripts\python scripts/relate_demo.py                    # opens the store read-only and prints the three answers above
-.\.venv\Scripts\python -m pytest -q services/tests/test_graph.py # 9 tests, including 200 random marketplaces vs the Python reference
-# with the Relate CLI installed (https://relatedb.ai/docs/get-started/install/); prints 12. The same query is checked through the Python client:
-relate --database data/graph/agentshop-trust-demo.rl --read-only --mode envelope "MATCH (s:Store {verified: true}) RETURN count(s) AS verified"
-.\.venv\Scripts\python scripts/graph_benchmark.py                # 300 stores / 30,000 orders: agreement, timings, GTIN coverage
+Try it (no AWS, no keys; Python 3.10 or newer; works on Windows, macOS and Linux):
 ```
+git clone https://github.com/joboyebisi/agentshop && cd agentshop
+python -m venv .venv
+. .venv/bin/activate            # Windows PowerShell: .\.venv\Scripts\Activate.ps1
+pip install -r requirements-relate.txt     # relate-db and pytest only
+python scripts/relate_demo.py              # opens the store read-only and prints the three answers above
+python scripts/relate_query.py             # schema counts and example Cypher with results
+python scripts/relate_query.py "MATCH (s:Store {verified: true}) RETURN count(s) AS verified"    # your own read-only query (prints 12)
+python -m pytest -q services/tests/test_graph.py   # 11 tests, including 200 random marketplaces vs the Python reference
+python scripts/graph_benchmark.py          # 300 stores / 30,000 orders: agreement, timings, GTIN coverage (about a minute)
+```
+With the Relate CLI ([install](https://relatedb.ai/docs/get-started/install/)): `relate --database data/graph/agentshop-trust-demo.rl --read-only --mode envelope "MATCH (s:Store {verified: true}) RETURN count(s) AS verified"`.
+CI runs the same steps on a clean Linux machine on every push (job `relate`), so the store built on Windows is checked to open on Linux.
+
 Status: **deployed** to the live AWS stack (eu-west-1) on 2026-12-11 and exercised there. On Lambda (ARM64, Python 3.12) the daily job built the graph
 from the real catalogue, computed authority from it (`authoritySource: graph`), and uploaded `graph/trust-v1.rl` to S3. The live Directory MCP now lists
 `store_trust_profile` and `find_same_product`, and `store_trust_profile` answered for a real store by opening that snapshot with Relate.

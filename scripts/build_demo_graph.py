@@ -75,5 +75,5 @@ def build() -> dict:
 if __name__ == "__main__":
     counts = build()
     print(f"wrote {OUT.relative_to(ROOT)} ({OUT.stat().st_size / 1e6:.2f} MB): {counts}")
-    siblings = [p.name for p in OUT.parent.iterdir() if p != OUT]
+    siblings = [p.name for p in OUT.parent.iterdir() if p != OUT and p.name != "README.md"]
     print("other files in data/graph:", siblings or "none (single-file store)")

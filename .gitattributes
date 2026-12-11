@@ -1,0 +1,3 @@
+# The Relate store is binary: never convert line endings in it.
+*.rl binary
+
