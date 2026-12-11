@@ -109,7 +109,7 @@ Try it (no AWS, no keys; Python 3.10 or newer; works on Windows, macOS and Linux
 git clone https://github.com/joboyebisi/agentshop && cd agentshop
 python -m venv .venv
 . .venv/bin/activate            # Windows PowerShell: .\.venv\Scripts\Activate.ps1
-pip install -r requirements-relate.txt     # relate-db and pytest only
+pip install -r requirements-relate.txt     # relate-db, plus pytest and moto for the tests (no strands, no AWS)
 python scripts/relate_demo.py              # opens the store read-only and prints the three answers above
 python scripts/relate_query.py             # schema counts and example Cypher with results
 python scripts/relate_query.py "MATCH (s:Store {verified: true}) RETURN count(s) AS verified"    # your own read-only query (prints 12)

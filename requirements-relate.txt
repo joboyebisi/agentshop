@@ -1,3 +1,7 @@
-# Everything a judge needs to run the Relate demo, queries and graph tests. Python 3.10+.
+# Everything a judge needs to run the Relate demo, the query helper and the graph tests (Python 3.10+). No AWS account or keys.
+# The demo and query scripts need only relate-db; the rest is for the tests (the repo's pytest fixtures use moto).
 relate-db>=1.6,<2
 pytest>=8
+boto3>=1.40
+moto[dynamodb,kms,secretsmanager,events,s3,ses]>=5
+cryptography>=42
