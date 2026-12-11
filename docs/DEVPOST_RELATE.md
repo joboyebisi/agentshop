@@ -88,13 +88,18 @@ relate, python, cypher, graph-database, mcp, aws-lambda, aws-cdk, amazon-s3, ama
 - https://d3a24ufjcfj8es.cloudfront.net (the live product; its directory now runs Relate)
 
 ## Testing instructions (judges)
-**1. Offline, no AWS account or keys (Python 3.12+):**
+**1. Offline, no AWS account or keys (Python 3.10+; Windows, macOS or Linux):**
 
     git clone https://github.com/joboyebisi/agentshop && cd agentshop
-    python -m venv .venv && .venv/bin/pip install -r requirements-dev.txt     # Windows: .\.venv\Scripts\pip
-    python scripts/relate_demo.py                      # opens data/graph/agentshop-trust-demo.rl read-only
-    python -m pytest -q services/tests/test_graph.py   # 9 tests, incl. 200 random marketplaces vs the Python reference
-    python scripts/graph_benchmark.py 300 30000        # measurements (about a minute)
+    python -m venv .venv && . .venv/bin/activate        # Windows PowerShell: .\.venv\Scripts\Activate.ps1
+    pip install -r requirements-relate.txt              # relate-db, pytest, moto (no strands, no AWS)
+    python scripts/relate_demo.py                       # opens data/graph/agentshop-trust-demo.rl read-only
+    python scripts/relate_query.py                      # schema counts + example Cypher with results
+    python scripts/relate_query.py "MATCH (s:Store {verified: true}) RETURN count(s) AS verified"   # your own read-only query: 12
+    python -m pytest -q services/tests/test_graph.py    # 11 tests, incl. 200 random marketplaces vs the Python reference
+    python scripts/graph_benchmark.py 300 30000         # measurements (about a minute)
+
+CI runs these steps on a clean Linux machine on every push (GitHub Actions job `relate`), so the store built on Windows is checked to open on Linux. The store's own guide is `data/graph/README.md`.
 
 Expected from `relate_demo.py`: the 5 ring stores score `0.0`; 28 stores sell the mug under 4 names, listed cheapest first with a `verified` flag; a trust profile shows buyers, repeat buyers, refund rate and the purchase chain to a verified shop.
 
