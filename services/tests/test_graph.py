@@ -137,3 +137,24 @@ def test_open_snapshot_without_snapshot_returns_none(tmp_path):
         def head_object(self, **kw):
             raise RuntimeError("NoSuchKey")
     assert g.open_snapshot(NoS3(), "graph-test-bucket", cache_dir=str(tmp_path)) is None
+
+
+def test_committed_demo_store_opens_read_only_and_ignores_the_wash_trading_ring():
+    """data/graph/agentshop-trust-demo.rl is what the README and the Devpost entry point judges at."""
+    import os
+    from pathlib import Path
+    store = Path(__file__).resolve().parents[2] / "data" / "graph" / "agentshop-trust-demo.rl"
+    assert store.is_file(), "run scripts/build_demo_graph.py"
+    assert [p.name for p in store.parent.iterdir()] == [store.name]  # single-file store, no sidecar files
+    tg = g.TrustGraph(str(store))
+    try:
+        assert tg.stats() == {"stores": 50, "products": 186, "buyers": 372}
+        auth = tg.authority(1_796_083_200.0)
+        assert [auth[f"shop{i:02d}"]["score"] for i in range(45, 50)] == [0.0] * 5  # 300 large fake purchases earn nothing
+        assert max(a["score"] for a in auth.values()) == 1.0 and all(auth[f"shop{i:02d}"]["seeded"] for i in range(12))
+        assert len(tg.offers_by_gtin("4006381333931", 50)) == 28
+        with pytest.raises(relate.Error):
+            tg.conn.execute("CREATE (:Store {id: 'x'})")
+    finally:
+        tg.close()
+    assert os.path.getsize(store) < 2_000_000
