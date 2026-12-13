@@ -69,7 +69,7 @@ export class IngestionStack extends cdk.Stack {
     embedder.addToRolePolicy(new iam.PolicyStatement({ actions: ['bedrock:InvokeModel'],
       resources: [`arn:aws:bedrock:${this.region}::foundation-model/amazon.titan-embed-text-v2:0`] }));
     embedder.addToRolePolicy(new iam.PolicyStatement({ actions: ['aoss:APIAccessAll'], resources: [core.collection.attrArn] }));
-    core.grantCollectionAccess(this, 'agentmesh-ingest-data', [embedder.role!.roleArn]);
+    core.grantCollectionAccess(this, 'agentmesh-ingest-data', [embedder.role!.roleArn], 'write');
 
     const fail = new tasks.LambdaInvoke(this, 'MarkFailed', {
       lambdaFunction: provisioner, payloadResponseOnly: true,

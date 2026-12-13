@@ -4,6 +4,9 @@ import * as cf from 'aws-cdk-lib/aws-cloudfront';
 import * as origins from 'aws-cdk-lib/aws-cloudfront-origins';
 import * as s3 from 'aws-cdk-lib/aws-s3';
 import * as s3deploy from 'aws-cdk-lib/aws-s3-deployment';
+import * as acm from 'aws-cdk-lib/aws-certificatemanager';
+import * as route53 from 'aws-cdk-lib/aws-route53';
+import * as targets from 'aws-cdk-lib/aws-route53-targets';
 import * as fs from 'fs';
 import * as path from 'path';
 import { CoreDataStack } from './core-data-stack';
@@ -40,7 +43,13 @@ export class WebStack extends cdk.Stack {
         strictTransportSecurity: { accessControlMaxAge: cdk.Duration.days(365), includeSubdomains: true, override: true },
       },
     });
+    // Custom domain (optional): -c webDomain=shopagent.tech -c webCertArn=<us-east-1 ACM ARN> -c webZoneId=<Route 53 zone id>
+    const domain = String(this.node.tryGetContext('webDomain') ?? '');
+    const certArn = String(this.node.tryGetContext('webCertArn') ?? '');
+    const zoneId = String(this.node.tryGetContext('webZoneId') ?? '');
+    const names = domain && certArn ? [domain, `www.${domain}`] : undefined;
     const dist = new cf.Distribution(this, 'Cdn', {
+      ...(names ? { domainNames: names, certificate: acm.Certificate.fromCertificateArn(this, 'Cert', certArn) } : {}),
       defaultRootObject: 'index.html',
       defaultBehavior: {
         origin: origins.S3BucketOrigin.withOriginAccessControl(bucket), viewerProtocolPolicy: cf.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
@@ -60,7 +69,15 @@ export class WebStack extends cdk.Stack {
         }),
       ],
     });
-    this.url = `https://${dist.distributionDomainName}`;
+    if (names && zoneId) {
+      const zone = route53.HostedZone.fromHostedZoneAttributes(this, 'Zone', { hostedZoneId: zoneId, zoneName: domain });
+      const target = route53.RecordTarget.fromAlias(new targets.CloudFrontTarget(dist));
+      for (const [i, n] of names.entries()) {
+        new route53.ARecord(this, `A${i}`, { zone, recordName: n, target });
+        new route53.AaaaRecord(this, `Aaaa${i}`, { zone, recordName: n, target });
+      }
+    }
+    this.url = names ? `https://${domain}` : `https://${dist.distributionDomainName}`;
     new cdk.CfnOutput(this, 'WebUrl', { value: this.url });
   }
 }

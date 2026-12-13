@@ -64,7 +64,7 @@ A human checkout page for fiat, automated escrow payouts, a Celo x402 facilitato
 python, typescript, aws-cdk, aws-lambda, amazon-api-gateway, aws-step-functions, amazon-dynamodb, amazon-opensearch-serverless, amazon-bedrock, claude, amazon-bedrock-agentcore, aws-kms, amazon-cognito, amazon-cloudfront, amazon-s3, amazon-eventbridge, amazon-ses, amazon-cloudwatch, aws-waf, next.js, react, mcp, x402, shopify, woocommerce
 
 ## "Try it out" links
-- https://d3a24ufjcfj8es.cloudfront.net
+- https://shopagent.tech
 - https://github.com/joboyebisi/agentshop
 
 ## Category
@@ -74,10 +74,10 @@ python, typescript, aws-cdk, aws-lambda, amazon-api-gateway, aws-step-functions,
 https://github.com/joboyebisi/agentshop
 
 ## Working demo URL
-https://d3a24ufjcfj8es.cloudfront.net
+https://shopagent.tech
 
 ## Testing instructions (judges only)
-1. Open https://d3a24ufjcfj8es.cloudfront.net and paste a store address, e.g. `curiosityafricanboutique.com` or `mawuafrica.com` (any public Shopify/WooCommerce store works; a new store takes 1-3 minutes to import).
+1. Open https://shopagent.tech and paste a store address, e.g. `curiosityafricanboutique.com` or `mawuafrica.com` (any public Shopify/WooCommerce store works; a new store takes 1-3 minutes to import).
 2. In the reply, open **Test here** to watch an AI buyer search and order from the sandbox (test money only), or copy the MCP URL into ChatGPT, Claude or Cursor as a custom connector.
 3. Ask follow-ups in the chat: "What should I fix first?", "How do I rank higher in agent search?"
 4. Signed manifest: `https://5k3qyxt2z2.execute-api.eu-west-1.amazonaws.com/prod/v1/agents/st_78a0a2b8c1286e55/.well-known/agent.json`

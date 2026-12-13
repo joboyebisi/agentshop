@@ -13,3 +13,4 @@ Legend: [x] built and tested · [~] built, not exercised against AWS · [ ] not 
 - [~] 10. Live check against a connected WooCommerce/Shopify store (needs a merchant test store with write access).
 - [ ] 11. Weekly digest email (activity summary + top fix). Deferred: daily feed covers it for now.
 - [ ] 12. Scheduled re-measure: readiness delta a week after a fix, shown next to the applied improvement.
+- [x] 13. Custom domain shopagent.tech: CloudFront aliases, ACM (us-east-1), Route 53 records, Cognito callbacks (Req 6). Deployed; apex, www, dashboard and /s/ routes return 200; callbacks verified.

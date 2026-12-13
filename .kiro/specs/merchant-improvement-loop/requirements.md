@@ -53,3 +53,9 @@ Flow: **twin -> measure -> notify -> fix -> re-measure.**
 2. WHEN the API returns 5 or more 5xx responses in 5 minutes THEN an alarm SHALL email the operator.
 3. WHEN an unhandled exception reaches the API boundary THEN the response SHALL include an `errorId` that appears in the log line
    with the stack trace, and a saved Logs Insights query SHALL list recent errors across all functions.
+
+## Requirement 6: Custom web domain
+**User story:** As the operator, I want the site on our own domain so merchants and judges see one stable address.
+1. WHEN `webDomain`, `webCertArn` and `webZoneId` are set THEN the web distribution SHALL serve the apex and `www` names over HTTPS
+   with alias A/AAAA records in the zone, and links in emails SHALL use `webOrigin`.
+2. The sign-in client SHALL accept callbacks from `webOrigin` and every `extraWebOrigins` entry, so older addresses keep working.

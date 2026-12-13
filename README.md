@@ -4,7 +4,7 @@
 AgentShop is a zero-code layer that turns any WooCommerce, Shopify or hand-built shop into an agent-ready store on the AgentMesh network.</p>
 
 <p align="center">
-<a href="https://d3a24ufjcfj8es.cloudfront.net">Live demo</a> ·
+<a href="https://shopagent.tech">Live demo</a> ·
 <a href="docs/ARCHITECTURE.md">Architecture</a> ·
 <a href="docs/PAYMENTS.md">Payments</a> ·
 <a href="docs/KIRO.md">How we built it with Kiro</a> ·

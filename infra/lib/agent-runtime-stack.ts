@@ -41,6 +41,6 @@ export class AgentRuntimeStack extends cdk.Stack {
     this.directoryApi.addToRolePolicy(new iam.PolicyStatement({ actions: ['bedrock:InvokeModel'],
       resources: [`arn:aws:bedrock:${this.region}::foundation-model/amazon.titan-embed-text-v2:0`] }));
     this.directoryApi.addToRolePolicy(new iam.PolicyStatement({ actions: ['aoss:APIAccessAll'], resources: [core.collection.attrArn] }));
-    core.grantCollectionAccess(this, 'agentmesh-directory-data', [this.directoryApi.role!.roleArn]);
+    core.grantCollectionAccess(this, 'agentmesh-directory-data', [this.directoryApi.role!.roleArn], 'read');
   }
 }

@@ -1,0 +1,61 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "`cdk deploy` to a real account (first deploy is the next milestone)": [
+      {
+        "executionId": "499e7859-d376-4d13-8536-74f6a97f108e",
+        "chatSessionId": "sess_6a61972a-cad7-4376-a839-df270735cd1b",
+        "timestamp": 1796464687829
+      }
+    ],
+    "Authenticated catalogue import after claim (for sites that block crawlers; real stock counts)": [
+      {
+        "executionId": "499e7859-d376-4d13-8536-74f6a97f108e",
+        "chatSessionId": "sess_6a61972a-cad7-4376-a839-df270735cd1b",
+        "timestamp": 1796464688223
+      }
+    ],
+    "Register Directory MCP as an AgentCore Gateway target": [
+      {
+        "executionId": "499e7859-d376-4d13-8536-74f6a97f108e",
+        "chatSessionId": "sess_6a61972a-cad7-4376-a839-df270735cd1b",
+        "timestamp": 1796464688786
+      }
+    ],
+    "Human fiat checkout page (Buyer Approval SDK + Stripe/PayPal/Amazon Pay elements)": [
+      {
+        "executionId": "499e7859-d376-4d13-8536-74f6a97f108e",
+        "chatSessionId": "sess_6a61972a-cad7-4376-a839-df270735cd1b",
+        "timestamp": 1796464689086
+      }
+    ],
+    "Escrow payout and x402 refund automation (currently manual by design)": [
+      {
+        "executionId": "499e7859-d376-4d13-8536-74f6a97f108e",
+        "chatSessionId": "sess_6a61972a-cad7-4376-a839-df270735cd1b",
+        "timestamp": 1796464689348
+      }
+    ],
+    "Deploy agents on AgentCore Runtime": [
+      {
+        "executionId": "499e7859-d376-4d13-8536-74f6a97f108e",
+        "chatSessionId": "sess_6a61972a-cad7-4376-a839-df270735cd1b",
+        "timestamp": 1796464689750
+      }
+    ],
+    "Buyer chat/voice UI, per-store subdomains": [
+      {
+        "executionId": "499e7859-d376-4d13-8536-74f6a97f108e",
+        "chatSessionId": "sess_6a61972a-cad7-4376-a839-df270735cd1b",
+        "timestamp": 1796464690146
+      }
+    ],
+    "OpenSearch Serverless collection and data-access policies": [
+      {
+        "executionId": "499e7859-d376-4d13-8536-74f6a97f108e",
+        "chatSessionId": "sess_6a61972a-cad7-4376-a839-df270735cd1b",
+        "timestamp": 1796464695871
+      }
+    ]
+  }
+}

@@ -23,10 +23,10 @@ Read `.kiro/steering/*.md` first for project context.
 ## Checklist
 1. **Stacks.** Run `aws cloudformation describe-stacks --region eu-west-1 --profile wanderwrap`. Every `AgentMesh-*` stack must be `CREATE_COMPLETE` or `UPDATE_COMPLETE`. Ignore other stacks. Report any other status (for example `UPDATE_ROLLBACK_COMPLETE`, `*_IN_PROGRESS`, `*_FAILED`) with the stack name.
 2. **Web.** GET each of these and expect HTTP 200:
-   - `https://d3a24ufjcfj8es.cloudfront.net/`
-   - `https://d3a24ufjcfj8es.cloudfront.net/config.json`
-   - `https://d3a24ufjcfj8es.cloudfront.net/dashboard/?id=x`
-   - `https://d3a24ufjcfj8es.cloudfront.net/s/anything`
+   - `https://shopagent.tech/`
+   - `https://shopagent.tech/config.json`
+   - `https://shopagent.tech/dashboard/?id=x`
+   - `https://shopagent.tech/s/anything`
    A 503 means the CloudFront rewrite function broke.
 3. **API.** Base: `https://5k3qyxt2z2.execute-api.eu-west-1.amazonaws.com/prod`
    - `GET /v1/directory/search?q=mug` (or a similar public route) must return 200 with JSON.

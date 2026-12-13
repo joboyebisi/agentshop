@@ -4,7 +4,7 @@
 |---|---|
 | Account | <ACCOUNT_ID> (shared with other products; CLI profile `wanderwrap`, signed in as root) |
 | Region | **eu-west-1 (Ireland)**: supports AgentCore card/PayPal/Amazon Pay connectors |
-| Web app | https://d3a24ufjcfj8es.cloudfront.net |
+| Web app | https://shopagent.tech |
 | API | https://5k3qyxt2z2.execute-api.eu-west-1.amazonaws.com/prod |
 | Payment manager | `arn:aws:bedrock-agentcore:eu-west-1:<ACCOUNT_ID>:payment-manager/agentmesh-maphbgh63u` (AWS_IAM authorizer) |
 | Text model | `eu.anthropic.claude-haiku-4-5-20251001-v1:0` (Claude Haiku 4.5 is not subscribed in eu-west-2, so London cannot use it) |
@@ -40,7 +40,7 @@ cd apps/web; npm run build; cd ../../infra
 $env:AWS_PROFILE='wanderwrap'; $env:CDK_DEFAULT_ACCOUNT='<ACCOUNT_ID>'
 npx cdk deploy AgentMesh-CoreData AgentMesh-Ingestion AgentMesh-AgentRuntime AgentMesh-Trust AgentMesh-Payments AgentMesh-Fulfilment AgentMesh-Api AgentMesh-Web `
   --require-approval never -c region=eu-west-1 -c deployWeb=true -c extractionModelId=eu.anthropic.claude-haiku-4-5-20251001-v1:0 `
-  -c webOrigin=https://d3a24ufjcfj8es.cloudfront.net -c sesFromEmail=job@chatpye.com `
+  -c webOrigin=https://shopagent.tech -c sesFromEmail=job@chatpye.com `
   -c paymentManagerArn=arn:aws:bedrock-agentcore:eu-west-1:<ACCOUNT_ID>:payment-manager/agentmesh-maphbgh63u -c paymentManagerId=agentmesh-maphbgh63u
 ```
 - The region comes from `-c region=...`, **not** the CLI profile. The `wanderwrap` profile defaults to eu-west-2, which once redirected a deploy to London.
@@ -69,3 +69,8 @@ Sign-in, WooCommerce/Shopify one-click connectors, SES sending, fiat checkout, x
 - Live data is thin: 2 stores, 3,036 products, 0 orders, 0 GTINs, so profiles are empty and find_same_product returns no offers until real orders and GTINs exist.
 - Not yet verified live: the find_same_product happy path and a non-empty trust path (no live data to show them).
 - Deployed from the committed code; the unreviewed OpenSearch policy edits were stashed and are NOT part of this deploy.
+
+## Custom domain
+- `https://shopagent.tech` (and `www`) on CloudFront. Registered at GoDaddy; nameservers point to the Route 53 zone `Z04670772KNC6RSZXIZSB`.
+- Certificate: ACM in us-east-1 (DNS-validated in that zone). The old CloudFront address still works and stays in the sign-in callbacks.
+- Deploy with: `-c webOrigin=https://shopagent.tech -c extraWebOrigins=https://www.shopagent.tech,https://d3a24ufjcfj8es.cloudfront.net -c webDomain=shopagent.tech -c webCertArn=<ACM ARN> -c webZoneId=Z04670772KNC6RSZXIZSB`

@@ -42,6 +42,8 @@ export class CoreDataStack extends cdk.Stack {
     // ---- Identity: email/password + Google, RBAC groups, account linking ----
     const ctx = (k: string, d = '') => String(this.node.tryGetContext(k) ?? d);
     const webOrigin = ctx('webOrigin', 'http://localhost:3000').replace(/\/$/, '');
+    // Other addresses the site is served on (e.g. the CloudFront default name, www), comma-separated.
+    const origins = [...new Set([webOrigin, ...ctx('extraWebOrigins').split(',').map((o) => o.trim().replace(/\/$/, '')).filter(Boolean)])];
     const googleClientId = ctx('googleClientId');
     this.authDomainPrefix = ctx('authDomainPrefix', 'agentshop-auth');
     this.userPool.addDomain('AuthDomain', { cognitoDomain: { domainPrefix: this.authDomainPrefix } });
@@ -70,8 +72,8 @@ export class CoreDataStack extends cdk.Stack {
       oAuth: {
         flows: { authorizationCodeGrant: true },
         scopes: [cognito.OAuthScope.OPENID, cognito.OAuthScope.EMAIL, cognito.OAuthScope.PROFILE],
-        callbackUrls: [`${webOrigin}/auth/callback/`, 'http://localhost:3000/auth/callback/'],
-        logoutUrls: [`${webOrigin}/`, 'http://localhost:3000/'],
+        callbackUrls: [...origins.map((o) => `${o}/auth/callback/`), 'http://localhost:3000/auth/callback/'],
+        logoutUrls: [...origins.map((o) => `${o}/`), 'http://localhost:3000/'],
       },
       idTokenValidity: cdk.Duration.hours(1), accessTokenValidity: cdk.Duration.hours(1), refreshTokenValidity: cdk.Duration.days(30),
     });
@@ -155,19 +157,29 @@ export class CoreDataStack extends cdk.Stack {
     new cdk.CfnOutput(this, 'SigningKeyArn', { value: this.signingKey.keyArn });
   }
 
-  /** Grant Lambda roles data-plane access to the vector collection. */
-  public grantCollectionAccess(scope: Construct, id: string, principals: string[]): void {
-    new oss.CfnAccessPolicy(scope, id, {
-      name: id.toLowerCase().replace(/[^a-z0-9-]/g, '-').slice(0, 32),
-      type: 'data',
+  /**
+   * Grant specific Lambda roles data-plane access to the vector collection (least privilege).
+   * 'read' = query only (directory search). 'write' = create the index and write/delete documents (ingestion).
+   * Principals must be explicit role ARNs; wildcards are rejected. The role also needs an identity
+   * policy with aoss:APIAccessAll on the collection ARN (both layers must allow).
+   */
+  public grantCollectionAccess(scope: Construct, id: string, principals: string[], access: 'read' | 'write' = 'read'): void {
+    if (!principals.length) throw new Error('grantCollectionAccess: at least one principal is required');
+    for (const p of principals) {
+      if (p.includes('*')) throw new Error('grantCollectionAccess: wildcard principals are not allowed');
+    }
+    const name = id.toLowerCase().replace(/[^a-z0-9-]/g, '-').slice(0, 32);
+    const permission = access === 'write'
+      ? ['aoss:CreateIndex', 'aoss:DescribeIndex', 'aoss:ReadDocument', 'aoss:WriteDocument']
+      : ['aoss:DescribeIndex', 'aoss:ReadDocument'];
+    const policy = new oss.CfnAccessPolicy(scope, id, {
+      name, type: 'data',
       policy: JSON.stringify([{
-        Rules: [
-          { ResourceType: 'collection', Resource: [`collection/${COLLECTION}`], Permission: ['aoss:DescribeCollectionItems'] },
-          { ResourceType: 'index', Resource: [`index/${COLLECTION}/*`],
-            Permission: ['aoss:CreateIndex', 'aoss:DescribeIndex', 'aoss:ReadDocument', 'aoss:WriteDocument', 'aoss:UpdateIndex'] },
-        ],
+        Rules: [{ ResourceType: 'index', Resource: [`index/${COLLECTION}/*`], Permission: permission }],
         Principal: principals,
       }]),
     });
+    // Create the collection first so the policy never references a collection that does not exist yet.
+    policy.addDependency(this.collection);
   }
 }
