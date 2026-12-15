@@ -464,7 +464,7 @@ def invite(d, event):
     sent = False
     try:  # best effort; the owner can always copy the link
         d["ses"].send_email(Source=os.environ["SES_FROM_EMAIL"], Destination={"ToAddresses": [str(b["email"]).lower()]},
-                            Message={"Subject": {"Data": f"You're invited to manage {store.get('name')} on AgentShop"},
+                            Message={"Subject": {"Data": f"You're invited to manage {store.get('name')} on ShopAgent"},
                                      "Body": {"Text": {"Data": f"You have been invited as {b.get('role', 'staff')} for {store.get('name')} ({store['domain']}).\n\n"
                                                                f"Accept within 7 days: {link}\n\nSign in with this email address to accept."}}})
         sent = True

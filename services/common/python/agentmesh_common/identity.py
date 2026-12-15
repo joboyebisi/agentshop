@@ -9,7 +9,7 @@ What you may do is decided here:
     admin  - change settings, connect platforms and payment providers, capture and refund
     owner  - everything, plus manage members and the shop handle
   A store's first owner is whoever proves control of the domain (DNS, WooCommerce key, Shopify install).
-* Shop handle: each verified store can claim one unique, human-friendly handle (agentshop.../s/<handle>).
+* Shop handle: each verified store can claim one unique, human-friendly handle (shopagent.tech/s/<handle>).
 """
 import re
 import secrets
@@ -25,7 +25,7 @@ INVITE_TTL = 7 * 86400
 HANDLE_RE = re.compile(r"^[a-z0-9](?:[a-z0-9]|-(?=[a-z0-9])){2,29}$")
 # Names kept for the platform. Only platform admins can assign them (e.g. to our own showcase shops).
 RESERVED_GROUPS = {
-    "brand": "agentshop agentmesh agent-shop agent-mesh agentshoptech official verified team staff hq",
+    "brand": "shopagent shop-agent shopagenttech agentshop agentmesh agent-shop agent-mesh agentshoptech official verified team staff hq",
     "routes": "s shop shops store stores account accounts dashboard settings me profile login logout signin signup register auth oauth "
               "callback claim invite invites admin new create edit delete search discover explore directory categories category cart checkout "
               "orders order pay payments billing pricing plans home index about contact help support faq docs blog news press careers jobs "
@@ -39,7 +39,7 @@ RESERVED_GROUPS = {
     "misc": "null undefined none nil true false void anonymous unknown everyone all",
 }
 RESERVED = {w for words in RESERVED_GROUPS.values() for w in words.split()}
-RESERVED_PREFIXES = ("agentshop-", "agentmesh-", "official-", "admin-", "support-")
+RESERVED_PREFIXES = ("shopagent-", "agentshop-", "agentmesh-", "official-", "admin-", "support-")
 
 
 class Caller:

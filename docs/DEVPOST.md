@@ -1,7 +1,7 @@
 # Devpost submission: copy and paste
 
 ## Project name
-AgentShop
+ShopAgent
 
 ## Elevator pitch (≤200)
 Paste your store's URL. In minutes, AI shopping agents can find it, trust it and pay for it: signed identity, MCP connector, x402 and card payments, and one-click catalogue fixes.
@@ -14,7 +14,7 @@ Shoppers are starting to hand their shopping to AI agents. Ask ChatGPT, Claude o
 Big retailers will build all of that. The independent shop on WooCommerce, Shopify or a hand-built site, with no developer, will not. We kept looking at shops like Curiosity African Boutique, a South African crafts store with 1,172 handmade products, and asking: when agents do the shopping, who finds them?
 
 ## What it does
-A merchant pastes a URL into a chat. AgentShop's agents then:
+A merchant pastes a URL into a chat. ShopAgent's agents then:
 1. **Detect the platform** in under 10 seconds and say how they know (Curiosity runs Shopify behind Cloudflare on its own domain, so it doesn't look like Shopify).
 2. **Build a live twin** of the catalogue from the WooCommerce Store API, the Shopify feed, or JSON-LD/microdata/HTML with Claude Haiku 4.5 as a last resort. It re-syncs every 6 hours by content hash.
 3. **Sign an identity**: an `agent.json` manifest signed with AWS KMS (ECDSA P-256) that covers the payout address, so a buyer agent can detect a swapped wallet.
@@ -102,4 +102,4 @@ We built the whole project in the **Kiro IDE**. `/.kiro` is at the repo root; th
 None. All code was written during the submission period. We reused a Google OAuth client from an existing WanderWrap Cognito pool for sign-in: configuration, not code. Standard open-source libraries: Next.js, React, AWS CDK, boto3, lucide icons, Playwright (screenshots and the demo video), moto (tests). Demo narration: Amazon Polly (generative voice).
 
 ## Bonus prizes
-**Startup Project.** I confirm I am a founder of WanderWrap, the startup behind AgentShop. LinkedIn: `<YOUR LINKEDIN URL>` · Website: https://www.wanderwrap.co.uk
+**Startup Project.** I confirm I am a founder of WanderWrap, the startup behind ShopAgent. LinkedIn: `<YOUR LINKEDIN URL>` · Website: https://www.wanderwrap.co.uk

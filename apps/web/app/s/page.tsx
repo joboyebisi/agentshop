@@ -5,7 +5,7 @@ import { CopyField } from '@/components/panels';
 import { api, Product, StoreStatus } from '@/lib/api';
 import { BRAND } from '@/lib/brand';
 
-/** Public AgentShop page: /s/<handle> (CloudFront serves this file for every handle). */
+/** Public ShopAgent page: /s/<handle> (CloudFront serves this file for every handle). */
 export default function Shop() {
   const [handle, setHandle] = useState('');
   const [shop, setShop] = useState<StoreStatus | null>(null);

@@ -1,6 +1,6 @@
-# How we built AgentShop with Kiro
+# How we built ShopAgent with Kiro
 
-AgentShop was built by one founder working with Kiro, from an empty folder to a deployed multi-tenant AWS platform: 10 CDK stacks,
+ShopAgent was built by one founder working with Kiro, from an empty folder to a deployed multi-tenant AWS platform: 10 CDK stacks,
 13 Lambda functions, a Next.js portal, 167 Python tests and a multi-agent test harness. This page covers which Kiro features we used,
 where, and what each one caught. Everything is in the repo under `.kiro/`, so you can check it.
 
@@ -45,7 +45,7 @@ Our rule of thumb: if a mistake would cost a merchant money or trust, it gets a 
 ## Steering
 
 `.kiro/steering/` holds four always-included files that every Kiro session reads:
-- `product.md`: AgentShop is the brand and AgentMesh the network, so stacks are never renamed. Never invent merchant facts. Merchants approve every write.
+- `product.md`: ShopAgent is the brand and AgentMesh the network, so stacks are never renamed. Never invent merchant facts. Merchants approve every write.
 - `tech.md`: stack, commands, and the hard-won conventions. These cover the pinned region, rebuilding the layer before deploy, a
   per-stack layer, `scopePermissionToMethod: false`, and no regex literals in the CloudFront function.
 - `security.md`: everything goes through `safe_fetch`; merchant text is wrapped as data; where secrets live; RBAC in handlers; the shared account is off-limits.

@@ -15,7 +15,7 @@ ROOT = pathlib.Path(__file__).resolve().parent
 OUT = ROOT / "out"
 PUBLIC = ROOT.parent / "apps" / "web" / "public"
 
-NAME = "AgentShop"
+NAME = "ShopAgent"
 INK, PAPER, SIGNAL, SIGNAL_LIGHT = "#17140F", "#F6F3EC", "#0E7A4B", "#7FD3A6"
 
 

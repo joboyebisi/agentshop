@@ -46,7 +46,7 @@ def lambda_handler(event, context):
         from agentmesh_common.identity import handle_owner
         sid = handle_owner(repo, str(path_param(event, "handle")).lower())
         if not sid:
-            raise ApiError(404, "shop_not_found", "No AgentShop with that name")
+            raise ApiError(404, "shop_not_found", "No ShopAgent shop with that name")
         event = {**event, "pathParameters": {**(event.get("pathParameters") or {}), "storeId": sid},
                  "resource": resource.replace("/v1/shops/{handle}", "/v1/agents/{storeId}")}
         resource = event["resource"]

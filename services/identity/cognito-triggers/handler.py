@@ -1,4 +1,4 @@
-"""Cognito triggers for AgentShop sign-in.
+"""Cognito triggers for ShopAgent sign-in.
 
 PreSignUp_ExternalProvider: link a Google sign-in to an existing email/password account with the same email, so one
   person has one identity and one set of store roles. Only when Google says the email is verified: linking on an

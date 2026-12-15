@@ -84,7 +84,7 @@ def send_claim_email(repo: Repo, ses, store: dict, order: dict) -> bool:
         Message={"Subject": {"Data": f"You have a paid order from an AI agent on {store['domain']}"},
                  "Body": {"Text": {"Data": (
                      f"An AI shopping agent just paid {order['total']} {order['currency']} for an order on your store "
-                     f"({store['domain']}) through AgentMesh.\n\nOrder: {order['orderId']}\n\n"
+                     f"({store['domain']}) through ShopAgent.\n\nOrder: {order['orderId']}\n\n"
                      f"Claim your store to receive the funds and see this order in your dashboard (valid 48 hours):\n{link}\n\n"
                      "Claiming takes about a minute: verify your domain, then connect your store or payment provider.")}}})
     return True

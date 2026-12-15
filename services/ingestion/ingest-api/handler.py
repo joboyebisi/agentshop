@@ -104,7 +104,7 @@ def lambda_handler(event, context):
         sid = handle_owner(repo(), str(path_param(event, "handle")).lower())
         s = repo().get_store(sid) if sid else None
         if not s or s.get("ingestionStatus") != "COMPLETE":
-            raise ApiError(404, "shop_not_found", "No AgentShop with that name")
+            raise ApiError(404, "shop_not_found", "No ShopAgent shop with that name")
         return respond(200, public_status(s), {"Cache-Control": "public, max-age=60"})
     if method == "GET":
         s = repo().get_store(path_param(event, "storeId"))

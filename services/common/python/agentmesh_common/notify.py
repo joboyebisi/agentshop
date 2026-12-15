@@ -44,7 +44,7 @@ def _email(repo, store: dict, title: str, body: str, link: str | None, ses) -> N
         (ses or boto3.client("ses")).send_email(
             Source=os.environ["SES_FROM_EMAIL"], Destination={"ToAddresses": to[:20]},
             Message={"Subject": {"Data": f"{store.get('name', 'Your shop')}: {title}"},
-                     "Body": {"Text": {"Data": body + (f"\n\n{link}" if link else "") + "\n\nManage notifications in your AgentShop dashboard."}}})
+                     "Body": {"Text": {"Data": body + (f"\n\n{link}" if link else "") + "\n\nManage notifications in your ShopAgent dashboard."}}})
     except Exception as e:  # noqa: BLE001 - email is best effort
         log(_logger, "notify_email_failed", storeId=store["storeId"], error=str(e)[:200])
 

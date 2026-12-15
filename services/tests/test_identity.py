@@ -112,7 +112,7 @@ def test_handle_rules_reserved_and_atomic_uniqueness(m, repo):
 
 
 def test_reserved_names_are_kept_for_the_platform(m, repo):
-    for name in ("agentshop", "agentmesh", "agentshop-store", "official-shop", "support", "shopify", "openai", "checkout", "mcp", "null"):
+    for name in ("shopagent", "shopagent-store", "agentshop", "agentmesh", "agentshop-store", "official-shop", "support", "shopify", "openai", "checkout", "mcp", "null"):
         assert identity.is_reserved(name), name
     assert not identity.is_reserved("mawu-africa")
     assert call("POST", "/v1/stores/{storeId}/handle", {"handle": "agentshop"})[1]["error"] == "handle_reserved"
